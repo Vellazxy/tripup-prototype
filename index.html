@@ -1,0 +1,703 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>TripUp Prototype</title>
+<link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+
+<div class="device">
+  <div class="phone-frame">
+    <div class="dynamic-island"></div>
+    <div class="screen-viewport">
+
+      <header class="status-bar">
+        <span class="status-time">9:41</span>
+        <div class="status-icons">
+          <svg width="18" height="12" viewBox="0 0 18 12" fill="none"><rect x="0" y="7" width="3" height="5" rx="0.5" fill="currentColor"/><rect x="5" y="5" width="3" height="7" rx="0.5" fill="currentColor"/><rect x="10" y="3" width="3" height="9" rx="0.5" fill="currentColor"/><rect x="15" y="0" width="3" height="12" rx="0.5" fill="currentColor"/></svg>
+          <svg width="16" height="12" viewBox="0 0 16 12" fill="none"><path d="M8 9.5C8.55 9.5 9 9.95 9 10.5C9 11.05 8.55 11.5 8 11.5C7.45 11.5 7 11.05 7 10.5C7 9.95 7.45 9.5 8 9.5Z" fill="currentColor"/><path d="M4.5 7.2C5.4 6.4 6.65 6 8 6C9.35 6 10.6 6.4 11.5 7.2" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/><path d="M1.8 4.5C3.5 3 5.65 2.2 8 2.2C10.35 2.2 12.5 3 14.2 4.5" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>
+          <svg width="25" height="12" viewBox="0 0 25 12" fill="none"><rect x="0.75" y="0.75" width="20.5" height="10.5" rx="2.5" stroke="currentColor" stroke-width="1"/><rect x="2" y="2" width="16.5" height="8" rx="1.5" fill="currentColor"/><rect x="22.5" y="4" width="1.8" height="4" rx="0.9" fill="currentColor"/></svg>
+        </div>
+      </header>
+
+      <main class="screens" id="screens">
+
+        <!-- HOME -->
+        <section class="screen active" data-screen="home">
+          <div class="screen-scroll">
+            <div class="home-header">
+              <div>
+                <h1 class="page-title">What's next?</h1>
+              </div>
+              <button type="button" class="header-icon-btn" id="add-trip-btn" aria-label="Plan a new trip">+</button>
+            </div>
+
+            <div class="sticky-tabs">
+              <div class="segmented-control" id="home-filter-row">
+                <button type="button" class="segmented-btn active" data-filter="all">All</button>
+                <button type="button" class="segmented-btn" data-filter="ongoing">Ongoing</button>
+                <button type="button" class="segmented-btn" data-filter="upcoming">Upcoming</button>
+                <button type="button" class="segmented-btn" data-filter="past">Past</button>
+              </div>
+            </div>
+
+            <div id="home-trips-container"></div>
+          </div>
+        </section>
+
+        <!-- CREATE TRIP -->
+        <section class="screen" data-screen="create-trip">
+          <div class="screen-scroll">
+            <div class="form-header">
+              <button class="back-btn" id="create-trip-cancel">
+                <svg width="10" height="16" viewBox="0 0 10 16" fill="none"><path d="M9 1L2 8L9 15" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                Cancel
+              </button>
+            </div>
+            <h2 class="form-title">Plan a new trip</h2>
+
+            <div class="form-group">
+              <label class="form-label" for="trip-name-input">Trip name</label>
+              <input type="text" id="trip-name-input" class="text-input" placeholder="e.g. Lisbon Getaway" />
+            </div>
+
+            <div class="form-group">
+              <label class="form-label" for="trip-destination-input">Destination</label>
+              <input type="text" id="trip-destination-input" class="text-input" placeholder="e.g. Lisbon, Portugal" />
+            </div>
+
+            <div class="form-group date-row">
+              <div>
+                <label class="form-label" for="trip-start-input">Start date</label>
+                <input type="date" id="trip-start-input" class="text-input" />
+              </div>
+              <div>
+                <label class="form-label" for="trip-end-input">End date</label>
+                <input type="date" id="trip-end-input" class="text-input" />
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label" for="trip-desc-input">Description</label>
+              <textarea id="trip-desc-input" class="text-input textarea" rows="3" placeholder="What's this trip about?"></textarea>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">Who's coming</label>
+              <div class="chip-row" id="invite-chip-row"></div>
+              <button type="button" class="chip chip-add" id="add-person-toggle">+ Invite</button>
+
+              <div class="add-person-panel hidden" id="add-person-panel">
+                <input type="text" id="invite-name-input" class="text-input" placeholder="Name" />
+                <input type="text" id="invite-contact-input" class="text-input" placeholder="Phone or email" />
+                <div class="add-person-actions">
+                  <button type="button" class="btn-secondary" id="invite-cancel-btn">Cancel</button>
+                  <button type="button" class="btn-primary-sm" id="invite-confirm-btn">Add</button>
+                </div>
+              </div>
+            </div>
+
+            <button type="button" class="primary-btn" id="create-trip-submit" disabled>Create trip</button>
+          </div>
+        </section>
+
+        <!-- CURRENT TRIP -->
+        <section class="screen" data-screen="current-trip">
+          <div class="screen-scroll">
+            <button class="back-btn back-btn-icon" id="current-trip-back" aria-label="Back">
+              <svg width="16" height="16" viewBox="0 0 10 16" fill="none"><path d="M9 1L2 8L9 15" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </button>
+
+            <div class="trip-detail-header">
+              <h1 class="page-title" id="ct-name">—</h1>
+              <p class="eyebrow" id="ct-location">—</p>
+            </div>
+
+            <section class="trip-section">
+              <div class="ct-people-row">
+                <div id="ct-people"></div>
+                <button type="button" class="link-btn link-btn-pill" id="ct-new-poll-btn">Poll / Event<span class="plus-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path fill="currentColor" d="M19 12.998h-6v6h-2v-6H5v-2h6v-6h2v6h6z"/></svg></span></button>
+              </div>
+            </section>
+
+            <section class="trip-section">
+              <div class="sticky-tabs">
+                <div class="segmented-control" id="ct-detail-tabs">
+                  <button type="button" class="segmented-btn active" data-detail-tab="itinerary">Days plan</button>
+                  <button type="button" class="segmented-btn" data-detail-tab="bookings">Bookings</button>
+                  <button type="button" class="segmented-btn" data-detail-tab="expense">Expense</button>
+                </div>
+              </div>
+              <div id="ct-itinerary">
+                <div class="day-selector" id="ct-day-selector"></div>
+                <div id="ct-day-detail"></div>
+                <div class="days-plan-polls">
+                  <div id="ct-polls"></div>
+                </div>
+              </div>
+              <div id="ct-bookings" class="hidden"></div>
+              <div id="ct-expense" class="hidden"></div>
+            </section>
+          </div>
+        </section>
+
+        <!-- PEOPLE LIST -->
+        <section class="screen" data-screen="people-list">
+          <div class="screen-scroll">
+            <button class="back-btn" id="people-list-back">
+              <svg width="10" height="16" viewBox="0 0 10 16" fill="none"><path d="M9 1L2 8L9 15" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              Back
+            </button>
+            <p class="eyebrow">People on</p>
+            <h1 class="page-title" id="people-list-trip-name" style="margin-bottom: 22px;">—</h1>
+
+            <section class="trip-section">
+              <h2 class="section-label">Organizer</h2>
+              <div id="organizer-row"></div>
+            </section>
+
+            <section class="trip-section">
+              <h2 class="section-label">Participants</h2>
+              <div id="participants-rows"></div>
+            </section>
+
+            <button type="button" class="add-person-btn" id="people-list-add-btn">+ Add person</button>
+          </div>
+        </section>
+
+        <!-- ADD CONTACT -->
+        <section class="screen" data-screen="add-contact">
+          <div class="screen-scroll">
+            <button class="back-btn" id="add-contact-back">
+              <svg width="10" height="16" viewBox="0 0 10 16" fill="none"><path d="M9 1L2 8L9 15" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              Cancel
+            </button>
+            <h2 class="form-title">Invite someone</h2>
+
+            <div class="form-group">
+              <label class="form-label" for="ac-name-input">Name</label>
+              <input type="text" id="ac-name-input" class="text-input" placeholder="Full name" />
+            </div>
+
+            <div class="form-group">
+              <label class="form-label" for="ac-phone-input">Phone</label>
+              <input type="tel" id="ac-phone-input" class="text-input" placeholder="e.g. +1 555 0100" />
+            </div>
+
+            <div class="form-group">
+              <label class="form-label" for="ac-email-input">Email (optional)</label>
+              <input type="email" id="ac-email-input" class="text-input" placeholder="e.g. name@email.com" />
+            </div>
+
+            <button type="button" class="primary-btn" id="ac-confirm-btn" disabled>Confirm invite</button>
+          </div>
+        </section>
+
+        <!-- INVITE NOTIFICATION -->
+        <section class="screen" data-screen="invite-notification">
+          <div class="screen-scroll">
+            <div class="notification-body">
+              <div class="notification-icon">✓</div>
+              <p class="notification-text" id="notification-text">—</p>
+              <button type="button" class="primary-btn" id="notification-done-btn">Done</button>
+            </div>
+          </div>
+        </section>
+
+        <!-- CREATE POLL -->
+        <section class="screen" data-screen="create-poll">
+          <div class="screen-scroll">
+            <button class="back-btn" id="create-poll-cancel">
+              <svg width="10" height="16" viewBox="0 0 10 16" fill="none"><path d="M9 1L2 8L9 15" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              Cancel
+            </button>
+            <h2 class="form-title" id="cp-form-title">New poll</h2>
+
+            <div class="sticky-tabs">
+              <div class="segmented-control" id="cp-tabs">
+                <button type="button" class="segmented-btn active" data-cp-tab="poll">Poll</button>
+                <button type="button" class="segmented-btn" data-cp-tab="event">Event</button>
+              </div>
+            </div>
+
+            <div id="cp-poll-fields">
+              <div class="form-group">
+                <label class="form-label" for="poll-title-input">Question</label>
+                <input type="text" id="poll-title-input" class="text-input" placeholder="e.g. Where should we eat tonight?" />
+              </div>
+
+              <div class="form-group">
+                <label class="form-label">Options</label>
+                <div id="poll-options-list"></div>
+                <button type="button" class="add-person-btn" id="add-poll-option-btn">+ Add option</button>
+              </div>
+
+              <div class="form-group">
+                <label class="form-label">Day</label>
+                <div class="chip-row" id="poll-day-row"></div>
+              </div>
+
+              <div class="form-group date-row">
+                <div>
+                  <label class="form-label">Start time</label>
+                  <input type="time" class="text-input" id="poll-start-input" />
+                </div>
+                <div>
+                  <label class="form-label">End time (optional)</label>
+                  <input type="time" class="text-input" id="poll-end-input" />
+                </div>
+              </div>
+
+              <div class="form-group">
+                <label class="form-label">Poll closes</label>
+                <select class="text-input" id="poll-deadline-select">
+                  <option value="15">15 min before start</option>
+                  <option value="30" selected>30 min before start</option>
+                  <option value="60">1 hour before start</option>
+                  <option value="120">2 hours before start</option>
+                </select>
+              </div>
+
+              <div class="form-group toggle-row">
+                <label class="toggle-switch">
+                  <input type="checkbox" id="poll-anonymous-toggle" />
+                  <span class="toggle-track"><span class="toggle-thumb"></span></span>
+                </label>
+                <span class="toggle-label">Anonymous voting</span>
+              </div>
+            </div>
+
+            <div id="cp-event-fields" class="hidden">
+              <div class="form-group">
+                <label class="form-label">Title</label>
+                <input type="text" class="text-input" id="cp-event-title" placeholder="e.g. Welcome dinner" />
+              </div>
+              <div class="form-group">
+                <label class="form-label">Description (optional)</label>
+                <textarea class="text-input textarea" id="cp-event-description" rows="2" placeholder="e.g. Rooftop restaurant, smart casual"></textarea>
+              </div>
+              <div class="form-group">
+                <label class="form-label">Start time</label>
+                <input type="time" class="text-input" id="cp-event-start" />
+              </div>
+              <div class="form-group">
+                <label class="form-label">End time (optional)</label>
+                <input type="time" class="text-input" id="cp-event-end" />
+              </div>
+              <div class="form-group">
+                <label class="form-label">Who's joining</label>
+                <div class="chip-row" id="cp-event-participants"></div>
+              </div>
+            </div>
+
+            <button type="button" class="primary-btn" id="create-poll-submit" disabled>Send poll</button>
+          </div>
+        </section>
+
+        <!-- LIVE POLL -->
+        <section class="screen" data-screen="live-poll">
+          <div class="screen-scroll">
+            <button class="back-btn" id="live-poll-back">
+              <svg width="10" height="16" viewBox="0 0 10 16" fill="none"><path d="M9 1L2 8L9 15" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              Back
+            </button>
+            <h1 class="page-title polls-screen-title">Polls</h1>
+            <div id="polls-list"></div>
+            <p class="prototype-note">Prototype shortcut — "End poll now" closes a poll instantly; in the real app it closes automatically at the deadline.</p>
+          </div>
+        </section>
+
+        <!-- POLL FINISHED -->
+        <section class="screen" data-screen="poll-finished">
+          <div class="screen-scroll">
+            <div class="poll-finished-header">
+              <div class="notification-icon">🏆</div>
+              <p class="form-title" id="pf-title">—</p>
+              <p class="poll-finished-winner">Winner: <strong id="pf-winner">—</strong></p>
+            </div>
+            <div id="pf-options"></div>
+            <button type="button" class="primary-btn" id="pf-continue-btn">Continue</button>
+          </div>
+        </section>
+
+        <!-- ADD BILL -->
+        <section class="screen" data-screen="add-bill">
+          <div class="screen-scroll">
+            <button class="back-btn" id="add-bill-cancel">
+              <svg width="10" height="16" viewBox="0 0 10 16" fill="none"><path d="M9 1L2 8L9 15" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              Cancel
+            </button>
+            <h2 class="form-title">Add a bill</h2>
+            <p class="bill-total-label" id="bill-total-label">Total: $0.00 across 0 items</p>
+
+            <div id="bill-items-list"></div>
+
+            <button type="button" class="add-person-btn" id="add-bill-item-btn">+ Add another item</button>
+            <button type="button" class="primary-btn" id="add-bill-submit" disabled>Save bills</button>
+          </div>
+        </section>
+
+        <!-- PAYMENT -->
+        <section class="screen" data-screen="payment">
+          <div class="screen-scroll">
+            <button class="back-btn" id="payment-cancel">
+              <svg width="10" height="16" viewBox="0 0 10 16" fill="none"><path d="M9 1L2 8L9 15" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              Cancel
+            </button>
+
+            <div class="payment-target">
+              <div class="avatar payment-target-avatar" id="pay-person-avatar"></div>
+              <p class="eyebrow">Paying</p>
+              <h2 class="form-title payment-target-name" id="pay-person-name">—</h2>
+              <div class="payment-amount">
+                <span>$</span>
+                <input type="text" inputmode="decimal" class="payment-amount-input" id="pay-amount-input" />
+              </div>
+              <p class="payment-amount-hint" id="pay-amount-hint"></p>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">Payment method</label>
+              <div id="payment-method-list"></div>
+              <button type="button" class="payment-method-option" id="payment-add-method-btn">
+                <span class="payment-method-row-icon">➕</span>
+                <div class="payment-method-row-text">
+                  <p class="payment-method-row-label">Add new payment method</p>
+                </div>
+              </button>
+            </div>
+
+            <div class="form-group hidden" id="payment-new-method-fields">
+              <label class="form-label" for="pay-new-card-number">Card number</label>
+              <input type="text" id="pay-new-card-number" class="text-input" inputmode="numeric" maxlength="19" placeholder="1234 5678 9012 3456" />
+
+              <label class="form-label" style="margin-top: 12px;" for="pay-new-card-name">Name on card</label>
+              <input type="text" id="pay-new-card-name" class="text-input" placeholder="As shown on card" />
+
+              <div class="form-group date-row" style="margin-top: 12px;">
+                <div>
+                  <label class="form-label" for="pay-new-card-exp-month">Expiry month</label>
+                  <select class="text-input" id="pay-new-card-exp-month">
+                    <option value="">MM</option>
+                    <option value="01">01</option>
+                    <option value="02">02</option>
+                    <option value="03">03</option>
+                    <option value="04">04</option>
+                    <option value="05">05</option>
+                    <option value="06">06</option>
+                    <option value="07">07</option>
+                    <option value="08">08</option>
+                    <option value="09">09</option>
+                    <option value="10">10</option>
+                    <option value="11">11</option>
+                    <option value="12">12</option>
+                  </select>
+                </div>
+                <div>
+                  <label class="form-label" for="pay-new-card-exp-year">Expiry year</label>
+                  <select class="text-input" id="pay-new-card-exp-year">
+                    <option value="">YYYY</option>
+                  </select>
+                </div>
+              </div>
+
+              <label class="form-label" style="margin-top: 12px;" for="pay-new-card-cvv">CVV</label>
+              <input type="text" id="pay-new-card-cvv" class="text-input" inputmode="numeric" maxlength="4" placeholder="123" />
+
+              <label class="form-label" style="margin-top: 12px;" for="pay-new-card-address">Billing address</label>
+              <input type="text" id="pay-new-card-address" class="text-input" placeholder="Street, city, ZIP" />
+            </div>
+
+            <button type="button" class="primary-btn" id="payment-confirm-btn" disabled>Confirm payment</button>
+          </div>
+        </section>
+
+        <!-- NOTIFICATIONS -->
+        <section class="screen" data-screen="notifications">
+          <div class="screen-scroll">
+            <button class="back-btn" id="notifications-back">
+              <svg width="10" height="16" viewBox="0 0 10 16" fill="none"><path d="M9 1L2 8L9 15" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              Back
+            </button>
+            <div class="home-header">
+              <div>
+                <p class="eyebrow">Activity</p>
+                <h1 class="page-title">Updates</h1>
+              </div>
+              <button type="button" class="mark-read-btn" id="mark-all-read-btn">Mark all as read</button>
+            </div>
+            <div id="notifications-list"></div>
+          </div>
+        </section>
+
+        <!-- PROFILE -->
+        <section class="screen" data-screen="profile">
+          <div class="screen-scroll">
+            <div class="profile-header">
+              <div class="avatar profile-avatar" id="profile-avatar"></div>
+              <h1 class="page-title profile-name" id="profile-name">—</h1>
+              <p class="profile-contact" id="profile-contact">—</p>
+            </div>
+
+            <section class="trip-section">
+              <h2 class="section-label">Payment methods</h2>
+              <div id="profile-payment-methods"></div>
+              <button type="button" class="add-person-btn" id="profile-add-payment-btn">+ Add payment method</button>
+            </section>
+
+            <section class="trip-section">
+              <h2 class="section-label">Settings</h2>
+              <div id="profile-settings-list"></div>
+            </section>
+
+            <button type="button" class="btn-secondary-full profile-logout-btn" id="profile-logout-btn">Log out</button>
+          </div>
+        </section>
+
+        <!-- TRIP HISTORY -->
+        <section class="screen" data-screen="trip-history">
+          <div class="screen-scroll">
+            <button class="back-btn" id="trip-history-back">
+              <svg width="10" height="16" viewBox="0 0 10 16" fill="none"><path d="M9 1L2 8L9 15" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              Back
+            </button>
+            <h1 class="page-title trip-history-title">Trip History</h1>
+            <div id="trip-history-list"></div>
+          </div>
+        </section>
+
+        <!-- GENERIC STUB SCREEN (used for not-yet-built parts) -->
+        <section class="screen" data-screen="stub">
+          <div class="screen-scroll">
+            <button class="back-btn" id="stub-back-btn">
+              <svg width="10" height="16" viewBox="0 0 10 16" fill="none"><path d="M9 1L2 8L9 15" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              Back
+            </button>
+            <div class="stub-body">
+              <p class="stub-kicker" id="stub-kicker">Coming soon</p>
+              <h2 class="stub-title" id="stub-title">—</h2>
+              <p class="stub-desc" id="stub-desc">This screen will be built in a later part of the prototype.</p>
+            </div>
+          </div>
+        </section>
+
+      </main>
+
+      <nav class="bottom-nav">
+        <button class="nav-tab active" data-tab="trips">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none"><path fill="currentColor" d="M6 19h3v-5q0-.425.288-.712T10 13h4q.425 0 .713.288T15 14v5h3v-9l-6-4.5L6 10zm-2 0v-9q0-.475.213-.9t.587-.7l6-4.5q.525-.4 1.2-.4t1.2.4l6 4.5q.375.275.588.7T20 10v9q0 .825-.588 1.413T18 21h-4q-.425 0-.712-.288T13 20v-5h-2v5q0 .425-.288.713T10 21H6q-.825 0-1.412-.587T4 19"/></svg>
+          <span>Trips</span>
+        </button>
+        <button class="nav-tab" data-tab="notifications">
+          <span class="nav-tab-icon-wrap">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none"><path fill="currentColor" d="M5 9a7 7 0 0 1 14 0v3.764l1.822 3.644A1.1 1.1 0 0 1 19.838 18h-3.964a4.002 4.002 0 0 1-7.748 0H4.162a1.1 1.1 0 0 1-.984-1.592L5 12.764zm5.268 9a2 2 0 0 0 3.464 0zM12 4a5 5 0 0 0-5 5v3.764a2 2 0 0 1-.211.894L5.619 16h12.763l-1.17-2.342a2 2 0 0 1-.212-.894V9a5 5 0 0 0-5-5"/></svg>
+            <span class="nav-tab-badge hidden" id="nav-updates-badge"></span>
+          </span>
+          <span>Updates</span>
+        </button>
+        <button class="nav-tab" data-tab="profile">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none"><g fill="none" stroke="currentColor" stroke-width="2"><path stroke-linejoin="round" d="M4 18a4 4 0 0 1 4-4h8a4 4 0 0 1 4 4a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2Z"/><circle cx="12" cy="7" r="3"/></g></svg>
+          <span>Profile</span>
+        </button>
+      </nav>
+
+      <div class="modal-overlay hidden" id="poll-option-modal">
+        <div class="modal-card">
+          <button type="button" class="modal-close" id="poll-option-modal-close" aria-label="Close">×</button>
+          <div class="modal-image" id="modal-option-image"></div>
+          <h3 class="modal-title" id="modal-option-title">—</h3>
+          <div class="modal-keywords" id="modal-option-keywords"></div>
+          <p class="modal-desc" id="modal-option-desc">—</p>
+        </div>
+      </div>
+
+      <div class="modal-overlay hidden" id="calc-details-modal">
+        <div class="modal-card modal-card-scroll">
+          <button type="button" class="modal-close" id="calc-details-modal-close" aria-label="Close">×</button>
+          <h3 class="modal-title">How your balance is calculated</h3>
+          <div id="calc-details-modal-body"></div>
+        </div>
+      </div>
+
+      <div class="modal-overlay hidden" id="bill-detail-modal">
+        <div class="modal-card modal-card-scroll">
+          <button type="button" class="modal-close" id="bill-detail-modal-close" aria-label="Close">×</button>
+          <div class="modal-image hidden" id="bill-detail-image"></div>
+          <h3 class="modal-title" id="bill-detail-title">—</h3>
+          <p class="modal-desc" id="bill-detail-meta">—</p>
+          <div id="bill-detail-shares"></div>
+          <p class="modal-desc bill-detail-note hidden" id="bill-detail-desc"></p>
+        </div>
+      </div>
+
+      <div class="modal-overlay hidden" id="confirm-delete-modal">
+        <div class="modal-card">
+          <button type="button" class="modal-close" id="confirm-delete-modal-close" aria-label="Close">×</button>
+          <h3 class="modal-title" id="confirm-delete-title">Remove?</h3>
+          <p class="modal-desc" id="confirm-delete-desc">—</p>
+          <div class="modal-confirm-actions">
+            <button type="button" class="btn-secondary" id="confirm-delete-cancel-btn">Cancel</button>
+            <button type="button" class="primary-btn btn-danger" id="confirm-delete-confirm-btn">Remove</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="modal-overlay hidden" id="tie-break-modal">
+        <div class="modal-card">
+          <button type="button" class="modal-close" id="tie-break-modal-close" aria-label="Close">×</button>
+          <h3 class="modal-title">It's a tie!</h3>
+          <p class="modal-desc">These options are tied for the most votes. Pick one yourself, or let the system choose randomly.</p>
+          <div class="tie-break-options" id="tie-break-options"></div>
+          <button type="button" class="primary-btn" id="tie-break-random-btn">Let the system choose randomly</button>
+        </div>
+      </div>
+
+      <div class="modal-overlay hidden" id="faceid-modal">
+        <div class="modal-card faceid-card">
+          <div class="faceid-icon" id="faceid-icon">
+            <svg width="56" height="56" viewBox="0 0 56 56" fill="none">
+              <path d="M6 16V10a4 4 0 0 1 4-4h6" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/>
+              <path d="M50 16V10a4 4 0 0 0-4-4h-6" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/>
+              <path d="M6 40v6a4 4 0 0 0 4 4h6" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/>
+              <path d="M50 40v6a4 4 0 0 1-4 4h-6" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/>
+              <g id="faceid-face" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M20 22v3"/>
+                <path d="M36 22v3"/>
+                <path d="M28 24v8h-3"/>
+                <path d="M19 38c2.5 2 5.7 3 9 3s6.5-1 9-3"/>
+              </g>
+              <path id="faceid-check" class="hidden" d="M19 28l6 6 12-13" stroke="#22A55A" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </div>
+          <p class="faceid-status" id="faceid-status">Scanning Face ID…</p>
+        </div>
+      </div>
+
+      <div class="modal-overlay hidden" id="booking-detail-modal">
+        <div class="modal-card modal-card-scroll">
+          <button type="button" class="modal-close" id="booking-detail-modal-close" aria-label="Close">×</button>
+
+          <div id="booking-detail-view">
+            <div class="booking-detail-icon" id="booking-detail-icon">✈️</div>
+            <h3 class="modal-title" id="booking-detail-title">—</h3>
+            <p class="modal-desc" id="booking-detail-meta">—</p>
+            <p class="modal-desc bill-detail-note hidden" id="booking-detail-confirmation"></p>
+            <div class="modal-confirm-actions">
+              <button type="button" class="btn-secondary" id="booking-detail-delete-btn">Delete</button>
+              <button type="button" class="primary-btn" id="booking-detail-edit-btn">Edit</button>
+            </div>
+          </div>
+
+          <div id="booking-detail-edit-form" class="hidden">
+            <div class="form-group">
+              <label class="form-label">Category</label>
+              <div class="chip-row" id="booking-edit-icon-row"></div>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Title</label>
+              <input type="text" class="text-input" id="booking-edit-title" placeholder="e.g. Flight TAP Air Portugal TP1234" />
+            </div>
+            <div class="form-group">
+              <label class="form-label">Details</label>
+              <input type="text" class="text-input" id="booking-edit-meta" placeholder="e.g. Jun 15, 08:20 → 11:05 · JFK to LIS" />
+            </div>
+            <div class="form-group">
+              <label class="form-label">Confirmation number (optional)</label>
+              <input type="text" class="text-input" id="booking-edit-confirmation" placeholder="e.g. FLT-58820" />
+            </div>
+            <div class="modal-confirm-actions">
+              <button type="button" class="btn-secondary" id="booking-edit-cancel-btn">Cancel</button>
+              <button type="button" class="primary-btn" id="booking-edit-save-btn" disabled>Save changes</button>
+            </div>
+          </div>
+
+          <div id="booking-detail-confirm" class="hidden">
+            <h3 class="modal-title">Remove booking?</h3>
+            <p class="modal-desc" id="booking-detail-confirm-desc">—</p>
+            <div class="modal-confirm-actions">
+              <button type="button" class="btn-secondary" id="booking-confirm-cancel-btn">Cancel</button>
+              <button type="button" class="primary-btn btn-danger" id="booking-confirm-delete-btn">Remove</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="modal-overlay hidden" id="booking-add-modal">
+        <div class="modal-card modal-card-scroll">
+          <button type="button" class="modal-close" id="booking-add-modal-close" aria-label="Close">×</button>
+          <h3 class="modal-title">Add booking</h3>
+          <div class="form-group">
+            <label class="form-label">Category</label>
+            <div class="chip-row" id="booking-add-icon-row"></div>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Title</label>
+            <input type="text" class="text-input" id="booking-add-title" placeholder="e.g. Flight TAP Air Portugal TP1234" />
+          </div>
+          <div class="form-group">
+            <label class="form-label">Details</label>
+            <input type="text" class="text-input" id="booking-add-meta" placeholder="e.g. Jun 15, 08:20 → 11:05 · JFK to LIS" />
+          </div>
+          <div class="form-group">
+            <label class="form-label">Confirmation number (optional)</label>
+            <input type="text" class="text-input" id="booking-add-confirmation" placeholder="e.g. FLT-58820" />
+          </div>
+          <div class="modal-confirm-actions">
+            <button type="button" class="btn-secondary" id="booking-add-cancel-btn">Cancel</button>
+            <button type="button" class="primary-btn" id="booking-add-save-btn" disabled>Add booking</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="modal-overlay hidden" id="event-detail-modal">
+        <div class="modal-card modal-card-scroll">
+          <button type="button" class="modal-edit-btn hidden" id="event-detail-edit-btn" aria-label="Edit plan">✏️</button>
+          <button type="button" class="modal-close" id="event-detail-modal-close" aria-label="Close">×</button>
+          <h3 class="modal-title" id="event-detail-modal-title">Plan details</h3>
+
+          <div id="event-detail-view">
+            <p class="modal-desc" id="event-detail-view-time">—</p>
+            <p class="modal-desc hidden" id="event-detail-view-description"></p>
+            <p class="form-label" style="margin-top:14px;">Who's joining</p>
+            <div id="event-detail-view-participants"></div>
+          </div>
+
+          <div id="event-detail-edit-form" class="hidden">
+            <div class="form-group">
+              <label class="form-label">Title</label>
+              <input type="text" class="text-input" id="event-edit-title" placeholder="e.g. Welcome dinner" />
+            </div>
+            <div class="form-group">
+              <label class="form-label">Description (optional)</label>
+              <textarea class="text-input textarea" id="event-edit-description" rows="2" placeholder="e.g. Rooftop restaurant, smart casual"></textarea>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Start time</label>
+              <input type="time" class="text-input" id="event-edit-start" />
+            </div>
+            <div class="form-group">
+              <label class="form-label">End time (optional)</label>
+              <input type="time" class="text-input" id="event-edit-end" />
+            </div>
+            <div class="form-group">
+              <label class="form-label">Who's joining</label>
+              <div class="chip-row" id="event-edit-participants"></div>
+            </div>
+            <div class="modal-confirm-actions">
+              <button type="button" class="btn-secondary" id="event-edit-cancel-btn">Cancel</button>
+              <button type="button" class="primary-btn" id="event-edit-save-btn" disabled>Save changes</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+  <p class="device-caption">iPhone 16 · 393 × 852</p>
+</div>
+
+<script src="app.js"></script>
+</body>
+</html>
